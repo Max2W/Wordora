@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wordora</title>
+  <meta name="description" content="10 advanced English words each weekday, with meaning, pronunciation and examples.">
+  <meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Wordora">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon-32.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="top-row">
+      <button class="nav" id="prev" aria-label="Earlier day">&#8249;</button>
+      <div class="day-title">
+        <div class="eyebrow" id="eyebrow">Today's words</div>
+        <h1 id="dayLabel">Loading…</h1>
+      </div>
+      <button class="nav" id="next" aria-label="Later day">&#8250;</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="dayView" aria-live="polite">
+      <ol class="cards" id="cards"></ol>
+      <p class="foot" id="dayFoot"></p>
+    </section>
+
+    <section id="allView" hidden>
+      <div class="search-wrap">
+        <input id="search" type="search" placeholder="Search your words" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="chip" id="starFilter" aria-pressed="false">&#9733; Starred</button>
+      </div>
+      <p class="count" id="count"></p>
+      <ul class="list" id="list"></ul>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="Views">
+    <button class="tab active" data-view="dayView">Today</button>
+    <button class="tab" data-view="allView">All words</button>
+  </nav>
+
+  <template id="cardTpl">
+    <li class="card">
+      <div class="card-head">
+        <span class="num"></span>
+        <h2 class="word"></h2>
+        <button class="icon star" aria-label="Star this word" aria-pressed="false">&#9734;</button>
+        <button class="icon speak" aria-label="Hear it">&#128264;</button>
+      </div>
+      <p class="meta"><span class="pos"></span> <span class="pron"></span></p>
+      <p class="meaning"></p>
+      <ul class="examples"></ul>
+    </li>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+{
+  "days": [
+    {
+      "date": "2026-12-15",
+      "words": [
+        {
+          "word": "corroborate",
+          "pos": "verb",
+          "pron": "kuh-ROB-uh-rayt",
+          "meaning": "to confirm something with more evidence.",
+          "examples": [
+            "The second cohort corroborated the association we saw in the first.",
+            "Her neighbor corroborated her story about the broken fence."
+          ]
+        },
+        {
+          "word": "salient",
+          "pos": "adjective",
+          "pron": "SAY-lee-uhnt",
+          "meaning": "most noticeable or most important.",
+          "examples": [
+            "Let me go straight to the salient result on this slide.",
+            "The salient point is that the bus no longer stops here."
+          ]
+        },
+        {
+          "word": "tenuous",
+          "pos": "adjective",
+          "pron": "TEN-yoo-uhs",
+          "meaning": "very weak or thin; easy to doubt.",
+          "examples": [
+            "The link between the variant and the phenotype is still tenuous.",
+            "They have only a tenuous connection to the family."
+          ]
+        },
+        {
+          "word": "preclude",
+          "pos": "verb",
+          "pron": "prih-KLOOD",
+          "meaning": "to make something impossible; to rule it out.",
+          "examples": [
+            "The small sample size precludes any firm conclusion.",
+            "A busy week doesn't preclude a quick coffee."
+          ]
+        },
+        {
+          "word": "candid",
+          "pos": "adjective",
+          "pron": "KAN-did",
+          "meaning": "honest and direct, even when the truth is uncomfortable.",
+          "examples": [
+            "Thanks for your candid feedback on my draft."
+          ]
+        },
+        {
+          "word": "ambivalent",
+          "pos": "adjective",
+          "pron": "am-BIV-uh-luhnt",
+          "meaning": "having mixed feelings about something.",
+          "examples": [
+            "I'm ambivalent about moving; I like the city but not the rent."
+          ]
+        },
+        {
+          "word": "pragmatic",
+          "pos": "adjective",
+          "pron": "prag-MAT-ik",
+          "meaning": "practical; focused on what works rather than on theory.",
+          "examples": [
+            "We took a pragmatic approach and used the tool everyone already knew.",
+            "Let's be pragmatic and order pizza tonight."
+          ]
+        },
+        {
+          "word": "meticulous",
+          "pos": "adjective",
+          "pron": "muh-TIK-yuh-luhs",
+          "meaning": "very careful about every small detail.",
+          "examples": [
+            "He keeps meticulous notes on every experiment."
+          ]
+        },
+        {
+          "word": "reticent",
+          "pos": "adjective",
+          "pron": "RET-uh-suhnt",
+          "meaning": "not willing to say much about yourself or your feelings.",
+          "examples": [
+            "She was reticent about why she left her last job."
+          ]
+        },
+        {
+          "word": "ubiquitous",
+          "pos": "adjective",
+          "pron": "yoo-BIK-wuh-tuhs",
+          "meaning": "found everywhere.",
+          "examples": [
+            "Smartphones are ubiquitous on the morning train."
+          ]
+        }
+      ]
+    }
+  ]
+}

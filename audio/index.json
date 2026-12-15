@@ -1,1 +1,12 @@
-{}
+{
+  "ambivalent": "audio/ambivalent.mp3",
+  "candid": "audio/candid.mp3",
+  "corroborate": "audio/corroborate.mp3",
+  "meticulous": "audio/meticulous.mp3",
+  "pragmatic": "audio/pragmatic.mp3",
+  "preclude": "audio/preclude.mp3",
+  "reticent": "audio/reticent.mp3",
+  "salient": "audio/salient.mp3",
+  "tenuous": "",
+  "ubiquitous": "audio/ubiquitous.mp3"
+}

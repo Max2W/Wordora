@@ -1,6 +1,6 @@
 // Offline support: the app shell is cached; the word list is fetched fresh
 // when online and falls back to the last copy when offline.
-const VERSION = "v2";
+const VERSION = "v3";
 const SHELL = `dw-shell-${VERSION}`;
 const DATA = "dw-data";
 const SHELL_FILES = [
@@ -48,14 +48,16 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // app shell: cache first, then network
+  // app shell: network first, so fixes show up on the next open; cached copy offline
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req).then((res) => {
-      if (res.ok && req.mode !== "navigate") {
+    fetch(req).then((res) => {
+      if (res.ok) {
         const copy = res.clone();
         caches.open(SHELL).then((c) => c.put(req, copy));
       }
       return res;
-    }).catch(() => caches.match("index.html")))
+    }).catch(() => caches.match(req, { ignoreSearch: true })
+      .then((hit) => hit || (req.mode === "navigate" ? caches.match("index.html") : undefined))
+      .then((hit) => hit || Response.error()))
   );
 });

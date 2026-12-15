@@ -1,13 +1,13 @@
 // Offline support: the app shell is cached; the word list is fetched fresh
 // when online and falls back to the last copy when offline.
-const VERSION = "v4";
+const VERSION = "v5";
 const SHELL = `dw-shell-${VERSION}`;
 const DATA = "dw-data";
 const SHELL_FILES = [
   "./",
   "index.html",
-  "styles.css?v=4",
-  "app.js?v=4",
+  "styles.css?v=5",
+  "app.js?v=5",
   "manifest.webmanifest",
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",
@@ -32,6 +32,8 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // recordings: let Safari load them itself (it asks for byte ranges)
+  if (url.pathname.includes("/audio/") && url.pathname.endsWith(".mp3")) return;
 
   if (url.pathname.endsWith("/data/words.json")) {
     // network first, so new words show up; cached copy when offline

@@ -124,3 +124,5 @@ main { max-width: 640px; margin: 0 auto; padding: 14px 14px 0; }
 .tab { flex: 1; max-width: 220px; padding: 10px; border-radius: 12px; font-weight: 600; color: var(--muted); }
 .tab.active { background: var(--chip); color: var(--text); }
 .speak.playing { color: var(--accent); background: var(--chip); }
+.note { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom)); width: min(92vw, 520px); margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--text); color: var(--bg); font-size: 14px; line-height: 1.35; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,.18); z-index: 20; }
+.note[hidden] { display: none; }

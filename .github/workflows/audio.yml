@@ -1,0 +1,36 @@
+name: Fetch pronunciations
+
+on:
+  push:
+    branches: [main]
+    paths: ["data/words.json", "scripts/fetch_audio.py", ".github/workflows/audio.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: fetch-audio
+  cancel-in-progress: false
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download recordings for new words
+        run: python3 scripts/fetch_audio.py
+      - name: Save them to the repo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add audio
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add pronunciations for new words"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # a push made by this workflow may not start a Pages build, so ask for one
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || true

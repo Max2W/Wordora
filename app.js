@@ -39,43 +39,64 @@
   }
 
   // ---- pronunciation ----
-  // 1st choice: a real recording from the free dictionary at dictionaryapi.dev,
-  // played through an <audio> element (on iPhone this plays even with the
-  // ringer switch on silent). Its address is looked up ahead of time, so the
-  // tap can start playback at once, which iOS requires.
-  // 2nd choice: the phone's built-in voice (speechSynthesis).
+  // 1st choice: a recording saved on this site (audio/<word>.mp3, listed in
+  // audio/index.json). A GitHub Action downloads these from the free
+  // dictionary at dictionaryapi.dev whenever new words are added.
+  // 2nd choice: the dictionary's own copy of the recording, looked up ahead.
+  // 3rd choice: the phone's built-in voice.
+  // iPhone only allows sound that starts inside the tap itself, so pronounce()
+  // never waits for anything before it calls play() or speak().
+  const APP_VERSION = "v5";
   const AUDIO_KEY = "dw:audio";
+  let localAudio = {};
   let audioUrls = {};
   try { audioUrls = JSON.parse(localStorage.getItem(AUDIO_KEY) || "{}"); } catch (e) { audioUrls = {}; }
   const player = new Audio();
   player.preload = "auto";
+  player.setAttribute("playsinline", "");
   try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* older iOS */ }
+
+  async function loadLocalAudio() {
+    try {
+      const res = await fetch("audio/index.json", { cache: "no-cache" });
+      if (res.ok) localAudio = await res.json();
+    } catch (e) { /* offline */ }
+  }
 
   async function lookupAudio(word) {
     const key = word.toLowerCase();
-    if (key in audioUrls) return audioUrls[key];
+    if (localAudio[key] || key in audioUrls) return;
     try {
       const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(key)}`);
-      if (!res.ok) { if (res.status === 404) save(key, ""); return ""; }
+      if (!res.ok) { if (res.status === 404) save(key, ""); return; }
       const data = await res.json();
       const all = [];
       (Array.isArray(data) ? data : []).forEach((e) => (e.phonetics || []).forEach((p) => { if (p.audio) all.push(p.audio); }));
       const url = all.find((u) => /-us\.mp3$/.test(u)) || all.find((u) => /-uk\.mp3$/.test(u)) || all[0] || "";
-      const safe = /^https:\/\/[\w.-]+\//.test(url) ? url : "";
-      save(key, safe);
-      return safe;
-    } catch (e) { return ""; } // offline: try again later
+      save(key, /^https:\/\/[\w.-]+\//.test(url) ? url : "");
+    } catch (e) { /* offline: try again later */ }
     function save(k, v) {
       audioUrls[k] = v;
-      try { localStorage.setItem(AUDIO_KEY, JSON.stringify(audioUrls)); } catch (e) { /* full or blocked */ }
+      try { localStorage.setItem(AUDIO_KEY, JSON.stringify(audioUrls)); } catch (e) { /* full */ }
     }
   }
+
   function prefetchAudio(words) { words.forEach((w) => { lookupAudio(w.word); }); }
 
+  // a short note at the bottom of the screen, so a silent tap says why
+  let noteTimer = 0;
+  function note(text) {
+    const el = $("note");
+    if (!el) return;
+    el.textContent = text;
+    el.hidden = false;
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => { el.hidden = true; }, 4000);
+  }
+
   function speakWithVoice(text) {
-    if (!("speechSynthesis" in window)) return false;
+    if (!("speechSynthesis" in window)) { note("This phone has no built-in voice for this word."); return false; }
     const synth = window.speechSynthesis;
-    // calling cancel() right before speak() makes iOS drop the new utterance
     if (synth.speaking || synth.pending) synth.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "en-US";
@@ -83,22 +104,29 @@
     u.volume = 1;
     synth.speak(u);
     if (synth.paused) synth.resume();
+    note("No recording for this word, so the phone's voice says it. Turn off silent mode to hear it.");
     return true;
   }
 
   function pronounce(word, btn) {
-    const url = audioUrls[word.toLowerCase()];
+    const key = word.toLowerCase();
+    const url = localAudio[key] || audioUrls[key];
     btn.classList.add("playing");
     const done = () => btn.classList.remove("playing");
-    if (url) {
-      player.src = url;
-      player.onended = done;
-      const p = player.play();
-      if (p && p.catch) p.catch(() => { done(); speakWithVoice(word); });
-    } else {
+    if (!url) {
       if (!speakWithVoice(word)) done(); else setTimeout(done, 1200);
-      lookupAudio(word); // have a recording ready for the next tap
+      lookupAudio(word);
+      return;
     }
+    player.onended = done;
+    player.onerror = () => { done(); note("Couldn't load the recording. Check your internet connection."); };
+    player.src = url;
+    player.currentTime = 0;
+    const p = player.play();
+    if (p && p.catch) p.catch((err) => {
+      done();
+      note(`The phone blocked the sound (${err && err.name ? err.name : "error"}). Check the volume and try again.`);
+    });
   }
 
   // ---- stars ----
@@ -142,7 +170,7 @@
     if (!days.length) {
       els.eyebrow.textContent = "Daily words";
       els.dayLabel.textContent = "No words yet";
-      els.dayFoot.textContent = "New words arrive each weekday at 8:31 AM.";
+      els.dayFoot.textContent = `New words arrive each weekday at 8:31 AM · ${APP_VERSION}`;
       els.prev.disabled = els.next.disabled = true;
       return;
     }
@@ -155,7 +183,7 @@
     els.prev.disabled = index === 0;
     els.next.disabled = index === days.length - 1;
     const total = days.reduce((a, d) => a + d.words.length, 0);
-    els.dayFoot.textContent = `Day ${index + 1} of ${days.length} · ${total} words so far · new words each weekday at 8:31 AM`;
+    els.dayFoot.textContent = `Day ${index + 1} of ${days.length} · ${total} words so far · new words each weekday at 8:31 AM · ${APP_VERSION}`;
   }
   function go(delta) {
     const n = index + delta;
@@ -253,6 +281,7 @@
       }
     }
   }
+  loadLocalAudio();
   load(false);
   // pick up new words when the app comes back to the front in the morning
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load(true); });

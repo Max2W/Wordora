@@ -1,13 +1,13 @@
 // Offline support: the app shell is cached; the word list is fetched fresh
 // when online and falls back to the last copy when offline.
-const VERSION = "v3";
+const VERSION = "v4";
 const SHELL = `dw-shell-${VERSION}`;
 const DATA = "dw-data";
 const SHELL_FILES = [
   "./",
   "index.html",
-  "styles.css",
-  "app.js",
+  "styles.css?v=4",
+  "app.js?v=4",
   "manifest.webmanifest",
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",
@@ -48,9 +48,10 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // app shell: network first, so fixes show up on the next open; cached copy offline
+  // app shell: network first (checking with the server, past the browser's
+  // own cache), so fixes show up on the next open; cached copy offline
   event.respondWith(
-    fetch(req).then((res) => {
+    fetch(req.url, { cache: "no-cache", credentials: "same-origin" }).then((res) => {
       if (res.ok) {
         const copy = res.clone();
         caches.open(SHELL).then((c) => c.put(req, copy));

@@ -40,17 +40,14 @@
 
   // ---- pronunciation ----
   // 1st choice: a recording saved on this site (audio/<word>.mp3, listed in
-  // audio/index.json). A GitHub Action downloads these from the free
-  // dictionary at dictionaryapi.dev whenever new words are added.
-  // 2nd choice: the dictionary's own copy of the recording, looked up ahead.
-  // 3rd choice: the phone's built-in voice.
+  // audio/index.json). A GitHub Action downloads these from Wiktionary's
+  // recordings on Wikimedia Commons whenever new words are added.
+  // 2nd choice: the phone's built-in voice.
   // iPhone only allows sound that starts inside the tap itself, so pronounce()
   // never waits for anything before it calls play() or speak().
-  const APP_VERSION = "v5";
-  const AUDIO_KEY = "dw:audio";
+  const APP_VERSION = "v6";
   let localAudio = {};
-  let audioUrls = {};
-  try { audioUrls = JSON.parse(localStorage.getItem(AUDIO_KEY) || "{}"); } catch (e) { audioUrls = {}; }
+  try { localStorage.removeItem("dw:audio"); } catch (e) { /* old v4 lookups, no longer used */ }
   const player = new Audio();
   player.preload = "auto";
   player.setAttribute("playsinline", "");
@@ -62,26 +59,6 @@
       if (res.ok) localAudio = await res.json();
     } catch (e) { /* offline */ }
   }
-
-  async function lookupAudio(word) {
-    const key = word.toLowerCase();
-    if (localAudio[key] || key in audioUrls) return;
-    try {
-      const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(key)}`);
-      if (!res.ok) { if (res.status === 404) save(key, ""); return; }
-      const data = await res.json();
-      const all = [];
-      (Array.isArray(data) ? data : []).forEach((e) => (e.phonetics || []).forEach((p) => { if (p.audio) all.push(p.audio); }));
-      const url = all.find((u) => /-us\.mp3$/.test(u)) || all.find((u) => /-uk\.mp3$/.test(u)) || all[0] || "";
-      save(key, /^https:\/\/[\w.-]+\//.test(url) ? url : "");
-    } catch (e) { /* offline: try again later */ }
-    function save(k, v) {
-      audioUrls[k] = v;
-      try { localStorage.setItem(AUDIO_KEY, JSON.stringify(audioUrls)); } catch (e) { /* full */ }
-    }
-  }
-
-  function prefetchAudio(words) { words.forEach((w) => { lookupAudio(w.word); }); }
 
   // a short note at the bottom of the screen, so a silent tap says why
   let noteTimer = 0;
@@ -110,12 +87,11 @@
 
   function pronounce(word, btn) {
     const key = word.toLowerCase();
-    const url = localAudio[key] || audioUrls[key];
+    const url = localAudio[key];
     btn.classList.add("playing");
     const done = () => btn.classList.remove("playing");
     if (!url) {
       if (!speakWithVoice(word)) done(); else setTimeout(done, 1200);
-      lookupAudio(word);
       return;
     }
     player.onended = done;
@@ -179,7 +155,6 @@
     els.eyebrow.textContent = day.date === today ? "Today's words" : (index === days.length - 1 ? "Latest words" : `Day ${index + 1}`);
     els.dayLabel.textContent = prettyDate(day.date);
     day.words.forEach((w, i) => els.cards.appendChild(buildCard(w, i + 1)));
-    prefetchAudio(day.words);
     els.prev.disabled = index === 0;
     els.next.disabled = index === days.length - 1;
     const total = days.reduce((a, d) => a + d.words.length, 0);

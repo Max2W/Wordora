@@ -1,13 +1,13 @@
 // Offline support: the app shell is cached; the word list is fetched fresh
 // when online and falls back to the last copy when offline.
-const VERSION = "v5";
+const VERSION = "v6";
 const SHELL = `dw-shell-${VERSION}`;
 const DATA = "dw-data";
 const SHELL_FILES = [
   "./",
   "index.html",
-  "styles.css?v=5",
-  "app.js?v=5",
+  "styles.css?v=6",
+  "app.js?v=6",
   "manifest.webmanifest",
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",

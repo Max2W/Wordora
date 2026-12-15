@@ -123,3 +123,4 @@ main { max-width: 640px; margin: 0 auto; padding: 14px 14px 0; }
 }
 .tab { flex: 1; max-width: 220px; padding: 10px; border-radius: 12px; font-weight: 600; color: var(--muted); }
 .tab.active { background: var(--chip); color: var(--text); }
+.speak.playing { color: var(--accent); background: var(--chip); }

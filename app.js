@@ -38,26 +38,67 @@
     return safe.replace(re, "<b>$1</b>");
   }
 
-  // ---- speech ----
-  let voice = null;
-  function pickVoice() {
-    if (!("speechSynthesis" in window)) return;
-    const voices = speechSynthesis.getVoices();
-    voice = voices.find((v) => v.lang === "en-US" && /Samantha|Ava|Allison|Google US/i.test(v.name))
-      || voices.find((v) => v.lang === "en-US") || voices.find((v) => v.lang.startsWith("en")) || null;
+  // ---- pronunciation ----
+  // 1st choice: a real recording from the free dictionary at dictionaryapi.dev,
+  // played through an <audio> element (on iPhone this plays even with the
+  // ringer switch on silent). Its address is looked up ahead of time, so the
+  // tap can start playback at once, which iOS requires.
+  // 2nd choice: the phone's built-in voice (speechSynthesis).
+  const AUDIO_KEY = "dw:audio";
+  let audioUrls = {};
+  try { audioUrls = JSON.parse(localStorage.getItem(AUDIO_KEY) || "{}"); } catch (e) { audioUrls = {}; }
+  const player = new Audio();
+  player.preload = "auto";
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* older iOS */ }
+
+  async function lookupAudio(word) {
+    const key = word.toLowerCase();
+    if (key in audioUrls) return audioUrls[key];
+    try {
+      const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(key)}`);
+      if (!res.ok) { if (res.status === 404) save(key, ""); return ""; }
+      const data = await res.json();
+      const all = [];
+      (Array.isArray(data) ? data : []).forEach((e) => (e.phonetics || []).forEach((p) => { if (p.audio) all.push(p.audio); }));
+      const url = all.find((u) => /-us\.mp3$/.test(u)) || all.find((u) => /-uk\.mp3$/.test(u)) || all[0] || "";
+      const safe = /^https:\/\/[\w.-]+\//.test(url) ? url : "";
+      save(key, safe);
+      return safe;
+    } catch (e) { return ""; } // offline: try again later
+    function save(k, v) {
+      audioUrls[k] = v;
+      try { localStorage.setItem(AUDIO_KEY, JSON.stringify(audioUrls)); } catch (e) { /* full or blocked */ }
+    }
   }
-  if ("speechSynthesis" in window) {
-    pickVoice();
-    speechSynthesis.onvoiceschanged = pickVoice;
-  }
-  function speak(text) {
-    if (!("speechSynthesis" in window)) return;
-    speechSynthesis.cancel();
+  function prefetchAudio(words) { words.forEach((w) => { lookupAudio(w.word); }); }
+
+  function speakWithVoice(text) {
+    if (!("speechSynthesis" in window)) return false;
+    const synth = window.speechSynthesis;
+    // calling cancel() right before speak() makes iOS drop the new utterance
+    if (synth.speaking || synth.pending) synth.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "en-US";
-    u.rate = 0.85;
-    if (voice) u.voice = voice;
-    speechSynthesis.speak(u);
+    u.rate = 0.9;
+    u.volume = 1;
+    synth.speak(u);
+    if (synth.paused) synth.resume();
+    return true;
+  }
+
+  function pronounce(word, btn) {
+    const url = audioUrls[word.toLowerCase()];
+    btn.classList.add("playing");
+    const done = () => btn.classList.remove("playing");
+    if (url) {
+      player.src = url;
+      player.onended = done;
+      const p = player.play();
+      if (p && p.catch) p.catch(() => { done(); speakWithVoice(word); });
+    } else {
+      if (!speakWithVoice(word)) done(); else setTimeout(done, 1200);
+      lookupAudio(word); // have a recording ready for the next tap
+    }
   }
 
   // ---- stars ----
@@ -91,8 +132,7 @@
     setStar(star, starred.has(w.word));
     star.addEventListener("click", () => toggleStar(w.word, star));
     const sp = node.querySelector(".speak");
-    if ("speechSynthesis" in window) sp.addEventListener("click", () => speak(w.word));
-    else sp.remove();
+    sp.addEventListener("click", () => pronounce(w.word, sp));
     return node;
   }
 
@@ -111,6 +151,7 @@
     els.eyebrow.textContent = day.date === today ? "Today's words" : (index === days.length - 1 ? "Latest words" : `Day ${index + 1}`);
     els.dayLabel.textContent = prettyDate(day.date);
     day.words.forEach((w, i) => els.cards.appendChild(buildCard(w, i + 1)));
+    prefetchAudio(day.words);
     els.prev.disabled = index === 0;
     els.next.disabled = index === days.length - 1;
     const total = days.reduce((a, d) => a + d.words.length, 0);
@@ -217,6 +258,15 @@
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load(true); });
 
   if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    // when an update to the app is installed, reload once so it shows at once
+    if (navigator.serviceWorker.controller) {
+      let reloaded = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (reloaded) return;
+        reloaded = true;
+        location.reload();
+      });
+    }
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").then((r) => r.update()).catch(() => {}));
   }
 })();

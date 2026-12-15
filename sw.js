@@ -1,6 +1,6 @@
 // Offline support: the app shell is cached; the word list is fetched fresh
 // when online and falls back to the last copy when offline.
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL = `dw-shell-${VERSION}`;
 const DATA = "dw-data";
 const SHELL_FILES = [

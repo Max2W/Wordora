@@ -99,6 +99,105 @@
           ]
         }
       ]
+    },
+    {
+      "date": "2026-12-16",
+      "words": [
+        {
+          "word": "mitigate",
+          "pos": "verb",
+          "pron": "MIT-uh-gayt",
+          "meaning": "to make something bad less severe.",
+          "examples": [
+            "We added a second batch of controls to mitigate batch effects.",
+            "Leaving early should mitigate the traffic a little."
+          ]
+        },
+        {
+          "word": "extrapolate",
+          "pos": "verb",
+          "pron": "ik-STRAP-uh-layt",
+          "meaning": "to extend a trend or result beyond the data you actually have.",
+          "examples": [
+            "We can't extrapolate these results from mice to children yet.",
+            "Don't extrapolate too much from one bad day."
+          ]
+        },
+        {
+          "word": "delineate",
+          "pos": "verb",
+          "pron": "dih-LIN-ee-ayt",
+          "meaning": "to describe or mark something precisely, including its limits.",
+          "examples": [
+            "The methods section should clearly delineate the filtering steps.",
+            "The contract delineates who pays for repairs."
+          ]
+        },
+        {
+          "word": "confound",
+          "pos": "verb",
+          "pron": "kuhn-FOUND",
+          "meaning": "to mix up an effect with another factor so the cause is unclear; also, to surprise or confuse.",
+          "examples": [
+            "Age may confound the link between the marker and the outcome.",
+            "The result confounded everyone's expectations."
+          ]
+        },
+        {
+          "word": "nuance",
+          "pos": "noun",
+          "pron": "NOO-ahns",
+          "meaning": "a small, subtle difference in meaning, tone or feeling.",
+          "examples": [
+            "The summary lost the nuance of her argument."
+          ]
+        },
+        {
+          "word": "cogent",
+          "pos": "adjective",
+          "pron": "KOH-juhnt",
+          "meaning": "clear, logical and convincing.",
+          "examples": [
+            "He made a cogent case for hiring another analyst."
+          ]
+        },
+        {
+          "word": "galvanize",
+          "pos": "verb",
+          "pron": "GAL-vuh-nyz",
+          "meaning": "to shock or excite people into taking action.",
+          "examples": [
+            "The flood galvanized the neighbors to fix the drainage."
+          ]
+        },
+        {
+          "word": "ostensibly",
+          "pos": "adverb",
+          "pron": "ah-STEN-suh-blee",
+          "meaning": "as it appears or is claimed, though perhaps not really true.",
+          "examples": [
+            "The meeting was ostensibly about budgets, but everyone talked about the move."
+          ]
+        },
+        {
+          "word": "complacent",
+          "pos": "adjective",
+          "pron": "kuhm-PLAY-suhnt",
+          "meaning": "too pleased with how things are, so you stop being careful.",
+          "examples": [
+            "After two wins, the team got complacent and lost."
+          ]
+        },
+        {
+          "word": "poignant",
+          "pos": "adjective",
+          "pron": "POY-nyuhnt",
+          "meaning": "causing a sharp feeling of sadness or emotion.",
+          "examples": [
+            "Her farewell speech was short but poignant."
+          ]
+        }
+      ]
     }
   ]
 }

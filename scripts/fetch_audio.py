@@ -4,7 +4,8 @@
 Recordings are Wiktionary's, kept on Wikimedia Commons (CC BY-SA). The free
 dictionary at dictionaryapi.dev says which Commons file belongs to a word;
 if it doesn't, the usual Commons names (En-us-<word>.ogg ...) are tried.
-Each recording is converted to MP3 (which every iPhone plays), saved as
+Each recording is saved as MP3 (which every iPhone plays), using the MP3
+copy Commons makes of every audio file, or ffmpeg if that is missing;, saved as
 audio/<word>.mp3 and listed in audio/index.json. Words with no recording are
 listed with "" and the app uses the phone's voice for them.
 
@@ -65,6 +66,32 @@ def candidates(word):
     return found
 
 
+def transcoded_mp3(url):
+    """Commons keeps an MP3 copy of each audio file next to the original."""
+    m = re.match(r"https://upload\.wikimedia\.org/wikipedia/commons/(\w)/(\w\w)/([^?]+)", url)
+    if not m or m.group(3).lower().endswith(".mp3"):
+        return None
+    a, b, name = m.groups()
+    return f"https://upload.wikimedia.org/wikipedia/commons/transcoded/{a}/{b}/{name}/{name}.mp3"
+
+
+def save_mp3(url, dest):
+    """Save the recording at url as an MP3, preferring Commons' own MP3 copy."""
+    if url.split("?")[0].lower().endswith(".mp3"):
+        dest.write_bytes(get(url))
+        return
+    mp3 = transcoded_mp3(url)
+    if mp3:
+        try:
+            data = get(mp3)
+            if data[:3] == b"ID3" or data[:2] in (b"\xff\xfb", b"\xff\xf3", b"\xff\xf2"):
+                dest.write_bytes(data)
+                return
+        except Exception as e:
+            print(f"  no ready-made MP3 ({e}), converting instead")
+    to_mp3(get(url), dest)
+
+
 def to_mp3(raw, dest):
     with tempfile.NamedTemporaryFile(suffix=".src") as src:
         src.write(raw)
@@ -92,7 +119,7 @@ def main():
             continue
         name = re.sub(r"[^a-z0-9]+", "-", key).strip("-") + ".mp3"
         try:
-            to_mp3(get(urls[0]), AUDIO / name)
+            save_mp3(urls[0], AUDIO / name)
         except Exception as e:
             print(f"{word}: download or convert failed, will retry next run ({e})")
             continue

@@ -17,10 +17,9 @@ concurrency:
 jobs:
   audio:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Make sure ffmpeg is there
-        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
       - name: Download recordings for new words
         run: python3 scripts/fetch_audio.py
       - name: Save them to the repo
